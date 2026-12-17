@@ -2,7 +2,6 @@ from app.schemas.requirement import Requirement
 from app.services.workflow import run_testpilot
 from fastapi import FastAPI, HTTPException
 from app.schemas.api_response import TestPilotResponse
-from fastapi import FastAPI
 
 app = FastAPI(
     title="TestPilot AI API",

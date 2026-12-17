@@ -163,37 +163,47 @@ The current execution flow is:
 testpilot-ai/
 │
 ├── app/
-│   ├── main.py
+│   ├── api/
+│   │   └── main.py                  # FastAPI application and REST endpoints
 │   │
 │   ├── schemas/
-│   │   ├── requirement.py
-│   │   └── test_case.py
+│   │   ├── api_response.py          # API response validation
+│   │   ├── requirement.py           # Requirement Pydantic schema
+│   │   └── test_case.py             # Generated test-case schema
 │   │
-│   └── services/
-│       ├── requirement_analyzer.py
-│       ├── test_case_generator.py
-│       ├── workflow.py
-│       ├── llm_client.py
-│       ├── coverage_evaluator.py
-│       ├── completeness_evaluator.py
-│       ├── duplicate_detector.py
-│       ├── gold_label_evaluator.py
-│       ├── evaluation_report.py
-│       ├── dataset_evaluator.py
-│       ├── dataset_loader.py
-│       └── generalization_loader.py
+│   ├── services/
+│   │   ├── agent_graph.py           # LangGraph workflow definition
+│   │   ├── agent_nodes.py           # Workflow node implementations
+│   │   ├── agent_state.py           # Shared workflow state
+│   │   ├── requirement_analyzer.py  # Requirement analysis
+│   │   ├── test_case_generator.py   # LLM-based test generation
+│   │   ├── llm_client.py            # OpenRouter integration
+│   │   ├── workflow.py              # Workflow execution
+│   │   ├── coverage_evaluator.py    # Acceptance criteria coverage
+│   │   ├── completeness_evaluator.py # Test-case completeness
+│   │   ├── duplicate_detector.py    # Duplicate test detection
+│   │   ├── gold_label_evaluator.py  # Gold-label evaluation
+│   │   ├── dataset_evaluator.py     # Dataset evaluation
+│   │   ├── evaluation_report.py     # Evaluation report generation
+│   │   ├── dataset_loader.py       # Baseline dataset loading
+│   │   ├── generalization_loader.py # Generalization dataset loading
+│   │   ├── logger.py               # Application logging
+│   │   └── __init__.py
+│   │
+│   ├── config.py                    # Application configuration
+│   └── main.py                      # CLI entry point
 │
 ├── data/
 │   └── evaluation/
-│       ├── requirements.json
-│       ├── gold_labels.json
+│       ├── requirements.json        # Baseline requirements
+│       ├── gold_labels.json         # Expected test-case labels
 │       └── generalization_requirements.json
 │
 ├── outputs/
 │   ├── consolidated_evaluation_report.json
 │   ├── dataset_evaluation_report.json
 │   ├── generalization_evaluation_report.json
-│   └── generated test result files
+│   └── baseline evaluation reports
 │
 ├── scripts/
 │   ├── evaluate_dataset.py
@@ -203,15 +213,18 @@ testpilot-ai/
 ├── tests/
 │   ├── integration/
 │   │   └── test_llm_generation.py
+│   ├── test_api.py
+│   ├── test_workflow.py
 │   ├── test_requirement_analyzer.py
 │   ├── test_test_case_generator.py
-│   ├── test_coverage_evaluator.py
-│   ├── test_completeness_evaluator.py
-│   ├── test_duplicate_detector.py
-│   ├── test_gold_label_evaluator.py
-│   ├── test_evaluation_report.py
-│   └── other unit tests
+│   └── evaluator and schema tests
 │
+├── .github/
+│   └── workflows/
+│       └── tests.yml               # GitHub Actions CI
+│
+├── Dockerfile
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── pytest.ini
@@ -374,27 +387,29 @@ The baseline gold-label evaluations achieved 100% precision, recall, and F1-scor
 
 Gold-label precision, recall, and F1-score are not reported for Product Search because manually curated gold labels are not configured for that requirement.
 
+
 ### Unit Test Results
 
 Latest local non-integration test execution:
 
 ```text
-46 passed, 1 deselected
+55 passed, 1 deselected
 ```
 
-The deselected test is the LLM integration test, which is excluded from the non-integration test run.
+The deselected test is the LLM integration test, which is excluded from the non-integration test run to avoid external LLM API calls during routine testing.
 
-Run the non-integration suite:
+Run the non-integration test suite:
 
 ```bash
 python -m pytest -v -m "not integration"
 ```
 
-Run the full test suite, including integration tests, when an API test is intentionally required:
+Run the full test suite, including the LLM integration test, when an actual API integration test is required:
 
 ```bash
 python -m pytest -v
 ```
+
 
 ## Design Decisions
 
@@ -444,81 +459,68 @@ These checks help prevent invalid generated data from entering the evaluation pi
 
 ## Current Limitations
 
-TestPilot AI is currently a V1 learning and portfolio project.
+TestPilot AI is currently a V1 learning and portfolio project. While it includes a LangGraph-orchestrated workflow and FastAPI backend, several limitations remain:
 
-The following limitations are acknowledged:
-
-- The application is CLI-based; there is no web interface.
-- There is no FastAPI backend or REST API yet.
+- The CLI and REST API are available, but a dedicated web-based user interface has not been implemented.
 - There is no database or persistent application state.
-- The generated test cases are not executed against a real application.
+- Generated test cases are not executed against a real application.
 - Coverage evaluation uses deterministic text and rule-based matching, not embeddings or a semantic model.
 - Completeness measures structural fields, not the actual quality of test scenarios.
 - Duplicate detection relies on text similarity and may miss semantically similar cases.
 - Gold-label metrics depend on manually curated reference mappings.
 - LLM output quality and availability depend on the selected model and API provider.
-- The current workflow is orchestrated Python code, not an autonomous multi-agent system.
-- Production-grade logging, retries, tracing, and deployment are not yet implemented.
+- The current workflow uses LangGraph for orchestration, but it is not an autonomous multi-agent system.
+- Production-grade observability, distributed tracing, automated retries, and production deployment are not yet implemented.
+
+Docker configuration and GitHub Actions CI are available, but production deployment and operational monitoring are outside the current scope.
 
 The reported evaluation metrics should therefore be interpreted within the scope of the implemented evaluation rules, rather than as proof of real-world functional test coverage.
 
-## Future Roadmap
+## Roadmap
 
-The project will evolve through the following stages:
-
-### Phase 1 — V1 Pipeline
-
+### Phase 1: Core V1 Pipeline — Completed
 - Requirement analysis.
-- LLM-based test generation.
-- Structured output validation.
+- LLM-based test-case generation.
+- Pydantic validation.
 - Coverage, completeness, and duplicate evaluation.
 - Gold-label evaluation.
 - Generalization evaluation.
 
-**Status: Completed.**
+### Phase 2: Interview-Ready Documentation — In Progress
+- Architecture documentation.
+- LangGraph workflow explanation.
+- Design decisions and trade-offs.
+- Evaluation methodology and results.
+- Failure handling and limitations.
+- Demo instructions.
 
-### Phase 2 — Interview-Ready Documentation
+### Phase 3: Backend API — Completed
+- FastAPI application.
+- REST endpoint for test-case generation.
+- Request and response validation.
+- API error handling.
+- API endpoint tests.
 
-- Complete README.
-- Architecture diagram.
-- Workflow explanation.
-- Design decisions and limitations.
-- Failure-handling documentation.
-- Project demonstration.
+### Phase 4: Agentic Workflow Orchestration — Completed
+- LangGraph StateGraph implementation.
+- Shared workflow state.
+- Requirement analysis, generation, and evaluation nodes.
+- Conditional routing based on generation success or failure.
 
-### Phase 3 — Backend API
+### Phase 5: Development and CI Infrastructure — Initial Setup Completed
+- Dockerfile and Docker ignore configuration.
+- GitHub Actions automated test workflow.
+- Automated non-integration test execution.
+- Git and GitHub version control.
 
-- Introduce FastAPI.
-- Build REST endpoints.
-- Add request and response validation.
-- Implement structured API error handling.
-- Add endpoint tests.
-
-### Phase 4 — Agentic Orchestration
-
-- Explore LLM tool calling.
-- Introduce controlled workflow state.
-- Implement a LangGraph-based workflow.
-- Add tool execution and failure handling.
-- Evaluate orchestration behavior.
-
-### Phase 5 — Production Readiness
-
-- Docker support.
-- CI pipeline.
-- Structured logging.
-- Tracing and observability.
-- LLM cost and latency tracking.
-- Basic cloud deployment.
-
-### Phase 6 — AI Engineer Interview Preparation
-
-- Python and API fundamentals.
-- LLM integration and prompt engineering.
-- Embeddings and RAG.
-- Agentic AI and tool calling.
-- LLM evaluation techniques.
-- System design and architecture.
+### Future Improvements
+- Web-based user interface.
+- Database and persistent execution history.
+- More advanced semantic evaluation.
+- Automated execution of generated test cases.
+- Improved observability, tracing, and retry mechanisms.
+- Production deployment and monitoring.
+- More advanced agent capabilities and tool integration.
 
 ## Project Objective
 
