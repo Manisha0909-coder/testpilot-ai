@@ -8,6 +8,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      OPENROUTER_API_KEY: "ci-test-key"
+      OPENROUTER_MODEL: "google/gemma-4-26b-a4b-it:free"
 
     steps:
       - name: Checkout repository
