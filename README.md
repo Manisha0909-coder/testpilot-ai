@@ -103,35 +103,22 @@ TestPilot AI currently follows a sequential, hybrid Python + LLM architecture.
 
 ```mermaid
 flowchart TD
-    A[User enters requirement] --> B[CLI - app/main.py]
-    B --> C[Pydantic Requirement Validation]
-    C --> D[Workflow Orchestrator]
+    A[User Requirement]
+    B[CLI / FastAPI]
+    C[Pydantic Validation]
+    D[LangGraph Workflow]
+    E[Requirement Analysis Node]
+    F[Test Case Generation Node]
+    G{Generation Successful?}
+    H[Evaluation Node]
+    I[Error Response]
+    J[Evaluation Report]
+    K[Structured JSON Response]
 
-    D --> E[Requirement Analyzer]
-    D --> F[Test Case Generator]
-
-    E --> G[Deterministic Requirement Analysis]
-
-    F --> H[OpenRouter LLM]
-    H --> I[JSON Parsing]
-    I --> J[Pydantic Test Case Validation]
-
-    J --> K[Structured Test Cases]
-    K --> L[Evaluation Engine]
-
-    L --> M[Coverage Evaluation]
-    L --> N[Completeness Evaluation]
-    L --> O[Duplicate Detection]
-    L --> P[Gold Label Evaluation]
-
-    M --> Q[Evaluation Report]
-    N --> Q
-    O --> Q
-    P --> Q
-
-    G --> R[Complete Workflow Result]
-    Q --> R
-    R --> S[JSON Output - outputs/]
+    A --> B --> C --> D
+    D --> E --> F --> G
+    G -->|Yes| H --> J --> K
+    G -->|No| I
 ```
 
 **Architecture note:** The workflow orchestrator invokes requirement analysis and test-case generation as separate operations. The test-case generator also invokes the requirement analyzer internally to prepare its generation context. The analysis is therefore currently performed more than once.
