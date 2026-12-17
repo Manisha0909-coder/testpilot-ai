@@ -1,0 +1,36 @@
+{
+    "total_requirements": 3,
+    "total_test_cases": 24,
+    "requirement_coverage": 100.0,
+    "average_completeness": 100.0,
+    "duplicate_rate": 0.0,
+    "individual_reports": [
+        {
+            "total_test_cases": 8,
+            "requirement_coverage": 100.0,
+            "average_completeness": 100.0,
+            "duplicate_rate": 0.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0
+        },
+        {
+            "total_test_cases": 8,
+            "requirement_coverage": 100.0,
+            "average_completeness": 100.0,
+            "duplicate_rate": 0.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0
+        },
+        {
+            "total_test_cases": 8,
+            "requirement_coverage": 100.0,
+            "average_completeness": 100.0,
+            "duplicate_rate": 0.0,
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1_score": 100.0
+        }
+    ]
+}

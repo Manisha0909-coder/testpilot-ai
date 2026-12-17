@@ -1,0 +1,414 @@
+[
+    {
+        "status": "success",
+        "requirement_id": "REQ-SEARCH-001",
+        "result": {
+            "requirement_id": "REQ-SEARCH-001",
+            "requirement_analysis": {
+                "requirement_id": "REQ-SEARCH-001",
+                "title": "Product Search",
+                "actions": [
+                    "search"
+                ],
+                "conditions": [
+                    "empty"
+                ],
+                "expected_behaviors": [
+                    "The requested action should succeed under valid conditions."
+                ],
+                "negative_behaviors": [
+                    "Invalid or restricted conditions should be handled appropriately."
+                ],
+                "acceptance_criteria_count": 4,
+                "acceptance_criteria_analysis": [
+                    {
+                        "criterion": "System should display relevant products matching the search keyword.",
+                        "category": "unspecified"
+                    },
+                    {
+                        "criterion": "System should display a helpful message when no products match the search keyword.",
+                        "category": "unspecified"
+                    },
+                    {
+                        "criterion": "System should allow users to filter search results by product category.",
+                        "category": "positive"
+                    },
+                    {
+                        "criterion": "System should handle empty search input by displaying a validation message.",
+                        "category": "negative"
+                    }
+                ]
+            },
+            "generated_test_cases": [
+                {
+                    "test_case_id": "TC-001",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with valid keyword returns relevant products",
+                    "scenario": "User enters a valid product keyword and system displays matching products",
+                    "test_type": "positive",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a valid product keyword in the search input field",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": "laptop"
+                    },
+                    "expected_result": "System displays a list of products matching the keyword 'laptop'",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-002",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with no matching products displays helpful message",
+                    "scenario": "User enters a keyword that has no matching products in the catalog",
+                    "test_type": "positive",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a keyword with no matching products in the catalog",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": "unicorn_toy"
+                    },
+                    "expected_result": "System displays a helpful message indicating no products match the search keyword",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-003",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with empty input displays validation message",
+                    "scenario": "User submits the search form without entering any keyword",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Leave the search input field empty",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": ""
+                    },
+                    "expected_result": "System displays a validation message indicating that the search input cannot be empty",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-004",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Filter search results by product category",
+                    "scenario": "User applies a category filter to narrow down search results",
+                    "test_type": "positive",
+                    "priority": "high",
+                    "preconditions": [
+                        "User has performed a search with valid keywords",
+                        "Product categories are available in the system"
+                    ],
+                    "steps": [
+                        "Perform a search with a valid keyword",
+                        "Select a product category from the filter options",
+                        "Verify the search results are filtered by the selected category"
+                    ],
+                    "test_data": {
+                        "search_keyword": "shirt",
+                        "selected_category": "men's clothing"
+                    },
+                    "expected_result": "System displays only products matching the keyword 'shirt' and belonging to the selected category 'men's clothing'",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-005",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with special characters in keyword",
+                    "scenario": "User enters a keyword containing special characters",
+                    "test_type": "negative",
+                    "priority": "medium",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a keyword containing special characters (e.g., @#$%) in the search input field",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": "@#$%"
+                    },
+                    "expected_result": "System handles the special characters appropriately, either displaying relevant results or an appropriate message, without breaking the UI",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-006",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with numbers only as keyword",
+                    "scenario": "User enters a keyword consisting only of numbers",
+                    "test_type": "positive",
+                    "priority": "medium",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a keyword consisting only of numbers in the search input field",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": "12345"
+                    },
+                    "expected_result": "System either displays matching products if numeric products exist, or displays a message indicating no products match the search keyword",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-007",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with very long keyword",
+                    "scenario": "User enters a keyword that exceeds typical length limits",
+                    "test_type": "boundary",
+                    "priority": "medium",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a very long keyword in the search input field (maximum reasonable length)",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    },
+                    "expected_result": "System processes the long keyword and either displays matching results or a no-match message, without crashing or truncating unexpectedly",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-008",
+                    "requirement_id": "REQ-SEARCH-001",
+                    "title": "Search with case sensitivity variation",
+                    "scenario": "User enters the same keyword in different cases",
+                    "test_type": "positive",
+                    "priority": "medium",
+                    "preconditions": [
+                        "User is on the product search page"
+                    ],
+                    "steps": [
+                        "Enter a keyword in lowercase",
+                        "Submit the search query",
+                        "Enter the same keyword in uppercase",
+                        "Submit the search query"
+                    ],
+                    "test_data": {
+                        "search_keyword_lowercase": "phone",
+                        "search_keyword_uppercase": "PHONE"
+                    },
+                    "expected_result": "System displays matching products for both lowercase and uppercase input, indicating case-insensitive search functionality",
+                    "automation_candidate": true
+                }
+            ],
+            "evaluation_report": {
+                "requirement_id": "REQ-SEARCH-001",
+                "summary": {
+                    "total_test_cases": 8,
+                    "requirement_coverage": 100.0,
+                    "average_completeness": 100.0,
+                    "duplicate_rate": 0.0,
+                    "precision": null,
+                    "recall": null,
+                    "f1_score": null
+                },
+                "coverage": {
+                    "requirement_id": "REQ-SEARCH-001",
+                    "total_acceptance_criteria": 4,
+                    "covered_criteria": 4,
+                    "uncovered_criteria": 0,
+                    "coverage_percentage": 100.0,
+                    "criteria_results": [
+                        {
+                            "criterion_id": "AC-001",
+                            "criterion": "System should display relevant products matching the search keyword.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-001",
+                                "TC-008"
+                            ],
+                            "missing_keywords": []
+                        },
+                        {
+                            "criterion_id": "AC-002",
+                            "criterion": "System should display a helpful message when no products match the search keyword.",
+                            "coverage_score": 0.89,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-002"
+                            ],
+                            "missing_keywords": [
+                                "when"
+                            ]
+                        },
+                        {
+                            "criterion_id": "AC-003",
+                            "criterion": "System should allow users to filter search results by product category.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-004"
+                            ],
+                            "missing_keywords": []
+                        },
+                        {
+                            "criterion_id": "AC-004",
+                            "criterion": "System should handle empty search input by displaying a validation message.",
+                            "coverage_score": 0.86,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-003"
+                            ],
+                            "missing_keywords": [
+                                "handle"
+                            ]
+                        }
+                    ]
+                },
+                "completeness": {
+                    "total_test_cases": 8,
+                    "average_completeness_score": 100.0,
+                    "complete_test_cases": 8,
+                    "incomplete_test_cases": 0,
+                    "test_case_results": [
+                        {
+                            "test_case_id": "TC-001",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-002",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-003",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-004",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-005",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-006",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-007",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-008",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        }
+                    ]
+                },
+                "duplicates": {
+                    "total_test_cases": 8,
+                    "compared_pairs": 28,
+                    "duplicate_pairs": 0,
+                    "duplicates": [],
+                    "duplicate_rate": 0.0
+                },
+                "gold_label_evaluation": null
+            }
+        }
+    }
+]

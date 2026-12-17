@@ -1,0 +1,39 @@
+
+[
+    {
+        "requirement_id": "REQ-LOGIN-001",
+        "title": "User Login",
+        "description": "A registered user should be able to log in using a valid email address and password.",
+        "priority": "high",
+        "acceptance_criteria": [
+            "User should log in successfully with valid credentials.",
+            "System should reject invalid credentials.",
+            "Email and password are required fields.",
+            "Account should be temporarily locked after repeated failed login attempts."
+        ]
+    },
+    {
+        "requirement_id": "REQ-REGISTER-001",
+        "title": "User Registration",
+        "description": "A new user should be able to create an account by providing a name, email address, and password.",
+        "priority": "high",
+        "acceptance_criteria": [
+            "User should register successfully with valid details.",
+            "System should reject an email address that is already registered.",
+            "Email and password are required fields.",
+            "System should reject passwords that do not meet the minimum password requirements."
+        ]
+    },
+    {
+        "requirement_id": "REQ-RESET-001",
+        "title": "Password Reset",
+        "description": "A registered user should be able to reset their password through a password reset link sent to their registered email address.",
+        "priority": "medium",
+        "acceptance_criteria": [
+            "System should send a password reset link to the registered email address.",
+            "System should reject password reset requests for unregistered email addresses.",
+            "User should be able to set a new password using a valid reset link.",
+            "System should reject expired or invalid reset links."
+        ]
+    }
+]

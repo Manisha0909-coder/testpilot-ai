@@ -1,0 +1,445 @@
+[
+    {
+        "status": "success",
+        "requirement_id": "REQ-LOGIN-001",
+        "result": {
+            "requirement_id": "REQ-LOGIN-001",
+            "requirement_analysis": {
+                "requirement_id": "REQ-LOGIN-001",
+                "title": "User Login",
+                "actions": [
+                    "login",
+                    "log in"
+                ],
+                "conditions": [
+                    "valid",
+                    "invalid",
+                    "registered",
+                    "required",
+                    "locked"
+                ],
+                "expected_behaviors": [
+                    "The requested action should succeed under valid conditions."
+                ],
+                "negative_behaviors": [
+                    "Invalid or restricted conditions should be handled appropriately."
+                ],
+                "acceptance_criteria_count": 4,
+                "acceptance_criteria_analysis": [
+                    {
+                        "criterion": "User should log in successfully with valid credentials.",
+                        "category": "positive"
+                    },
+                    {
+                        "criterion": "System should reject invalid credentials.",
+                        "category": "negative"
+                    },
+                    {
+                        "criterion": "Email and password are required fields.",
+                        "category": "unspecified"
+                    },
+                    {
+                        "criterion": "Account should be temporarily locked after repeated failed login attempts.",
+                        "category": "negative"
+                    }
+                ]
+            },
+            "generated_test_cases": [
+                {
+                    "test_case_id": "TC-001",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Valid login with correct credentials",
+                    "scenario": "User logs in with a registered email and correct password",
+                    "test_type": "positive",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter a valid registered email address in the email field",
+                        "Enter the correct password associated with the email",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": "ValidPassword123"
+                    },
+                    "expected_result": "User is redirected to the dashboard and session is established",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-002",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Login rejected with invalid password",
+                    "scenario": "User enters correct email but incorrect password",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter a valid registered email address in the email field",
+                        "Enter an incorrect password",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": "WrongPassword"
+                    },
+                    "expected_result": "System displays an error message indicating invalid credentials and returns to the login page",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-003",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Login rejected with invalid email",
+                    "scenario": "User enters incorrect email format",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter an invalid email address format",
+                        "Enter the correct password",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "invalid-email",
+                        "password": "ValidPassword123"
+                    },
+                    "expected_result": "System displays an error message indicating the email is not registered and returns to the login page",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-004",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Email field left empty",
+                    "scenario": "User attempts login without entering email",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Leave the email field empty",
+                        "Enter the correct password",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "",
+                        "password": "ValidPassword123"
+                    },
+                    "expected_result": "System displays a validation error that the email field is required and does not submit the form",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-005",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Password field left empty",
+                    "scenario": "User attempts login without entering password",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter a valid registered email address",
+                        "Leave the password field empty",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": ""
+                    },
+                    "expected_result": "System displays a validation error that the password field is required and does not submit the form",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-006",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Account lockout after repeated failed attempts",
+                    "scenario": "User triggers account lockout after multiple failed login attempts",
+                    "test_type": "negative",
+                    "priority": "high",
+                    "preconditions": [
+                        "User account exists and has exceeded failed attempt threshold"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter an invalid password multiple times (exceeding the lockout threshold)",
+                        "Attempt a final login with an incorrect password"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": "IncorrectPassword"
+                    },
+                    "expected_result": "System locks the account temporarily and displays a lockout message; login button is disabled until the lockout period expires",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-007",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Login with special characters in password",
+                    "scenario": "User logs in with a password containing special characters",
+                    "test_type": "positive",
+                    "priority": "high",
+                    "preconditions": [
+                        "User is registered in the system with a special character password"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter a valid registered email address",
+                        "Enter a password containing special characters (e.g., !@#$%)",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": "Pass!word@123"
+                    },
+                    "expected_result": "User is redirected to the dashboard and session is established",
+                    "automation_candidate": true
+                },
+                {
+                    "test_case_id": "TC-008",
+                    "requirement_id": "REQ-LOGIN-001",
+                    "title": "Login with long password",
+                    "scenario": "User logs in with a password that meets maximum length requirements",
+                    "test_type": "positive",
+                    "priority": "medium",
+                    "preconditions": [
+                        "User is registered in the system with a long password"
+                    ],
+                    "steps": [
+                        "Navigate to the login page",
+                        "Enter a valid registered email address",
+                        "Enter a long password (up to the system's maximum length limit)",
+                        "Click the login button"
+                    ],
+                    "test_data": {
+                        "email": "user@example.com",
+                        "password": "A very long password string that meets length requirements"
+                    },
+                    "expected_result": "User is redirected to the dashboard and session is established",
+                    "automation_candidate": true
+                }
+            ],
+            "evaluation_report": {
+                "requirement_id": "REQ-LOGIN-001",
+                "summary": {
+                    "total_test_cases": 8,
+                    "requirement_coverage": 100.0,
+                    "average_completeness": 100.0,
+                    "duplicate_rate": 0.0,
+                    "precision": 100.0,
+                    "recall": 100.0,
+                    "f1_score": 100.0
+                },
+                "coverage": {
+                    "requirement_id": "REQ-LOGIN-001",
+                    "total_acceptance_criteria": 4,
+                    "covered_criteria": 4,
+                    "uncovered_criteria": 0,
+                    "coverage_percentage": 100.0,
+                    "criteria_results": [
+                        {
+                            "criterion_id": "AC-001",
+                            "criterion": "User should log in successfully with valid credentials.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-001",
+                                "TC-007",
+                                "TC-008"
+                            ],
+                            "missing_keywords": []
+                        },
+                        {
+                            "criterion_id": "AC-002",
+                            "criterion": "System should reject invalid credentials.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-002",
+                                "TC-003"
+                            ],
+                            "missing_keywords": []
+                        },
+                        {
+                            "criterion_id": "AC-003",
+                            "criterion": "Email and password are required fields.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-004",
+                                "TC-005"
+                            ],
+                            "missing_keywords": []
+                        },
+                        {
+                            "criterion_id": "AC-004",
+                            "criterion": "Account should be temporarily locked after repeated failed login attempts.",
+                            "coverage_score": 1.0,
+                            "covered": true,
+                            "covered_by": [
+                                "TC-006"
+                            ],
+                            "missing_keywords": []
+                        }
+                    ]
+                },
+                "completeness": {
+                    "total_test_cases": 8,
+                    "average_completeness_score": 100.0,
+                    "complete_test_cases": 8,
+                    "incomplete_test_cases": 0,
+                    "test_case_results": [
+                        {
+                            "test_case_id": "TC-001",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-002",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-003",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-004",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-005",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-006",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-007",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        },
+                        {
+                            "test_case_id": "TC-008",
+                            "completeness_score": 100.0,
+                            "passed_checks": 6,
+                            "total_checks": 6,
+                            "is_complete": true,
+                            "checks": {
+                                "title": true,
+                                "scenario": true,
+                                "preconditions": true,
+                                "steps": true,
+                                "test_data": true,
+                                "expected_result": true
+                            }
+                        }
+                    ]
+                },
+                "duplicates": {
+                    "total_test_cases": 8,
+                    "compared_pairs": 28,
+                    "duplicate_pairs": 0,
+                    "duplicates": [],
+                    "duplicate_rate": 0.0
+                },
+                "gold_label_evaluation": {
+                    "requirement_id": "REQ-LOGIN-001",
+                    "true_positives": 8,
+                    "false_positives": 0,
+                    "false_negatives": 0,
+                    "precision": 100.0,
+                    "recall": 100.0,
+                    "f1_score": 100.0,
+                    "false_positive_pairs": [],
+                    "false_negative_pairs": []
+                }
+            }
+        }
+    }
+]
