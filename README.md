@@ -4,7 +4,7 @@ TestPilot AI is an AI-powered software quality engineering project that converts
 
 The project combines deterministic Python logic with Large Language Model (LLM) capabilities to automate parts of the software test design process.
 
-**Current version:** V1 — CLI-based hybrid Python + LLM pipeline.
+**Current version:** V1 — Hybrid Python + LLM pipeline with CLI and FastAPI interfaces.
 
 ## Project Overview
 
@@ -54,6 +54,7 @@ Validation includes:
 - Unique test-case ID checks.
 - Requirement ownership validation.
 - Rejection of invalid or malformed generated output.
+- One controlled retry is attempted when generated test cases fail validation, followed by revalidation of the corrected response.
 
 ### 4. Acceptance-Criteria Coverage Evaluation
 
@@ -156,6 +157,10 @@ The current execution flow is:
 | Testing framework | pytest |
 | Text similarity | Jaccard similarity |
 | Development environment | Python virtual environment |
+| Workflow orchestration | LangGraph |
+| Backend API | FastAPI |
+| Containerization | Docker |
+| CI/CD | GitHub Actions |
 
 ## Project Structure
 
@@ -203,21 +208,33 @@ testpilot-ai/
 │   ├── consolidated_evaluation_report.json
 │   ├── dataset_evaluation_report.json
 │   ├── generalization_evaluation_report.json
+│   ├── product_search_coverage_re_evaluated.json
 │   └── baseline evaluation reports
 │
 ├── scripts/
 │   ├── evaluate_dataset.py
 │   ├── evaluate_generalization.py
-│   └── refresh_evaluation_reports.py
+│   ├── refresh_evaluation_reports.py
+│   └── re_evaluate_product_search.py
 │
 ├── tests/
 │   ├── integration/
 │   │   └── test_llm_generation.py
 │   ├── test_api.py
-│   ├── test_workflow.py
+│   ├── test_completeness_evaluator.py
+│   ├── test_coverage_evaluator.py
+│   ├── test_dataset_evaluator.py
+│   ├── test_dataset_loader.py
+│   ├── test_duplicate_detector.py
+│   ├── test_evaluate_dataset.py
+│   ├── test_evaluation_report.py
+│   ├── test_gold_label_evaluator.py
+│   ├── test_logger.py
 │   ├── test_requirement_analyzer.py
+│   ├── test_requirement_schema.py
 │   ├── test_test_case_generator.py
-│   └── evaluator and schema tests
+│   ├── test_test_case_schema.py
+│   └── test_workflow.py
 │
 ├── .github/
 │   └── workflows/
@@ -380,7 +397,7 @@ The baseline gold-label evaluations achieved 100% precision, recall, and F1-scor
 | Requirement | REQ-SEARCH-001 |
 | Requirement title | Product Search |
 | Generated test cases | 8 |
-| Acceptance criteria covered | 4/4 |
+| Acceptance criteria meeting coverage threshold | 4/4 |
 | Coverage | 100% |
 | Completeness | 100% |
 | Duplicate rate | 0% |
@@ -409,6 +426,8 @@ Run the full test suite, including the LLM integration test, when an actual API 
 ```bash
 python -m pytest -v
 ```
+
+The full test suite requires a valid OpenRouter API key and a configured free model. The integration test makes an external LLM API request and may be subject to provider rate limits.
 
 
 ## Design Decisions
@@ -454,6 +473,8 @@ The current implementation includes several validation and failure checks:
 - Duplicate generated test-case IDs are rejected.
 - Test cases associated with an incorrect requirement ID are rejected.
 - CLI-level exceptions are caught and displayed.
+- One controlled retry is attempted when generated test cases fail validation.
+- If the retry also fails validation, the generation process returns an error.
 
 These checks help prevent invalid generated data from entering the evaluation pipeline.
 

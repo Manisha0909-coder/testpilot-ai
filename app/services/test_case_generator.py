@@ -14,6 +14,32 @@ from app.services.requirement_analyzer import analyze_requirement
 
 logger = setup_logger()
 
+
+def _validate_test_cases(generated_data: list, requirement: Requirement) -> list[TestCase]:
+    """Validate generated test cases and return typed TestCase objects."""
+
+    adapter = TypeAdapter(list[TestCase])
+
+    try:
+        test_cases = adapter.validate_python(generated_data)
+    except ValidationError as error:
+        raise ValueError(
+            f"Generated test cases failed validation: {error}"
+        ) from error
+
+    test_case_ids = [case.test_case_id for case in test_cases]
+
+    if len(test_case_ids) != len(set(test_case_ids)):
+        raise ValueError("The LLM generated duplicate test case IDs.")
+
+    for test_case in test_cases:
+        if test_case.requirement_id != requirement.requirement_id:
+            raise ValueError(
+                "A generated test case has an incorrect requirement ID."
+            )
+
+    return test_cases
+
 def generate_test_cases(requirement: Requirement) -> list[TestCase]:
     """
     Generate test cases from a software requirement using an LLM.
@@ -41,8 +67,30 @@ INSTRUCTIONS:
 - Generate positive, negative, boundary and edge cases where applicable.
 - Cover all acceptance criteria.
 - Do not invent unsupported business rules.
+- Every test case must be traceable to the requirement description
+  or at least one acceptance criterion.
+- Do not assume undocumented application behavior.
+- Do not assume case sensitivity, whitespace trimming,
+  Unicode support, performance limits, or input restrictions
+  unless explicitly stated in the requirement.
+- Do not write expected results that depend on unsupported
+  business rules.
+- Prefer meaningful scenarios that directly validate the
+  stated acceptance criteria.
+- Additional edge cases are allowed only when they do not
+  introduce unsupported expected behavior.
+- If a behavior is unspecified, do not present it as a
+  confirmed system requirement.
 - Use the exact requirement_id provided.
 - Give every test case a unique test_case_id.
+- Every test case MUST contain all fields shown in the JSON structure.
+- The "scenario" field is mandatory for EVERY test case.
+- Never omit, rename, or leave any required field empty.
+- Before returning the JSON array, verify that every item contains:
+  test_case_id, requirement_id, title, scenario, test_type,
+  priority, preconditions, steps, test_data, expected_result,
+  automation_candidate.
+- Ensure every scenario contains at least 10 characters.
 - Include clear execution steps and expected results.
 - Return only a valid JSON array.
 - Do not include Markdown code fences or explanations.
@@ -151,26 +199,63 @@ Each array item must follow this structure:
             "Expected the LLM to return a JSON array of test cases."
         )
 
-    # 6. Validate the generated test cases with Pydantic.
-    adapter = TypeAdapter(list[TestCase])
 
+    # 6. Validate the generated test cases.
     try:
-        test_cases = adapter.validate_python(generated_data)
-    except ValidationError as error:
-        raise ValueError(
-            f"Generated test cases failed validation: {error}"
-        ) from error
+        return _validate_test_cases(generated_data, requirement)
 
-    # 7. Verify requirement ownership and unique IDs.
-    test_case_ids = [case.test_case_id for case in test_cases]
+    except ValueError as first_error:
+        logger.warning(
+            "Initial test-case validation failed for %s. Retrying once.",
+            requirement.requirement_id,
+        )
 
-    if len(test_case_ids) != len(set(test_case_ids)):
-        raise ValueError("The LLM generated duplicate test case IDs.")
+        # 7. Ask the LLM to correct the invalid response.
+        retry_response = client.chat.send(
+            model=settings.openrouter_model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a software QA engineer. "
+                        "Return only valid JSON test cases."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"The following test cases failed validation:\n"
+                        f"{json.dumps(generated_data, indent=2)}\n\n"
+                        f"Validation error:\n{first_error}\n\n"
+                        "Correct the test cases. Preserve their intent. "
+                        "Ensure every item contains all required fields, "
+                        "especially scenario. Return only a valid JSON array."
+                    ),
+                },
+            ],
+            temperature=0,
+            max_tokens=3000,
+            reasoning={"effort": "none"},
+        )
 
-    for test_case in test_cases:
-        if test_case.requirement_id != requirement.requirement_id:
+        retry_content = retry_response.choices[0].message.content
+
+        if not isinstance(retry_content, str) or not retry_content.strip():
+            raise ValueError("The LLM returned an empty retry response.")
+
+        try:
+            retry_data = json.loads(retry_content)
+        except json.JSONDecodeError as error:
             raise ValueError(
-                "A generated test case has an incorrect requirement ID."
-            )
+                f"The retry response contained invalid JSON: {error}"
+            ) from error
 
-    return test_cases
+        if not isinstance(retry_data, list):
+            raise ValueError("The retry response must be a JSON array.")
+
+        try:
+            return _validate_test_cases(retry_data, requirement)
+        except ValueError as retry_error:
+            raise ValueError(
+                f"Test-case generation failed after one retry: {retry_error}"
+            ) from retry_error

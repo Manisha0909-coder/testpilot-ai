@@ -294,7 +294,7 @@ def matches_specific_behavior(
             )
         )
 
-        # Product Search: display a helpful message when no products match
+    # Product Search: display a helpful message when no products match
     if (
         "helpful message" in criterion_lower
         and "no products match" in criterion_lower
@@ -310,7 +310,6 @@ def matches_specific_behavior(
                 or re.search(r"\bor\b", case_lower)
             )
         )
-
     return None
 
 
@@ -421,9 +420,12 @@ def evaluate_requirement_coverage(
             )
 
             # Link only test cases that individually meet the threshold.
-            if case_coverage_score >= 0.75:
+            if specific_match is True or case_coverage_score >= 0.75:
                 covered_by.append(case.test_case_id)
-                matched_keywords.update(current_matches)
+                matched_keywords.update(
+                    criterion_keywords if specific_match is True
+                    else current_matches
+                )
 
         coverage_score = (
             len(matched_keywords) / len(criterion_keywords)

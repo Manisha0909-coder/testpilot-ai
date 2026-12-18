@@ -67,6 +67,7 @@ def test_generate_valid_test_cases(
     assert len(result) == 1
     assert result[0].test_case_id == "TC-001"
     assert result[0].test_type.value == "positive"
+    assert mock_client.chat.send.call_count == 1
 
 
 @patch("app.services.test_case_generator.create_openrouter_client")
@@ -221,3 +222,94 @@ def test_handles_missing_token_usage(
         "LLM token usage unavailable for requirement %s",
         "REQ-LOGIN-001",
     )
+
+
+@patch("app.services.test_case_generator.create_openrouter_client")
+def test_retries_when_initial_validation_fails(
+    mock_create_client,
+    sample_requirement,
+):
+    mock_client = MagicMock()
+    mock_create_client.return_value = mock_client
+
+    invalid_response = create_mock_response(
+        """
+        [
+            {
+                "test_case_id": "TC-001",
+                "requirement_id": "REQ-LOGIN-001",
+                "title": "Invalid login case",
+                "scenario": "Invalid scenario",
+                "test_type": "unknown",
+                "steps": [],
+                "expected_result": "Invalid result"
+            }
+        ]
+        """
+    )
+
+    valid_response = create_mock_response(
+        """
+        [
+            {
+                "test_case_id": "TC-001",
+                "requirement_id": "REQ-LOGIN-001",
+                "title": "Login with valid credentials",
+                "scenario": "Verify successful login with valid credentials.",
+                "test_type": "positive",
+                "priority": "high",
+                "preconditions": ["User is registered"],
+                "steps": ["Enter credentials", "Click login"],
+                "test_data": {"email": "user@example.com"},
+                "expected_result": "User reaches the dashboard.",
+                "automation_candidate": true
+            }
+        ]
+        """
+    )
+
+    mock_client.chat.send.side_effect = [
+        invalid_response,
+        valid_response,
+    ]
+
+    result = generate_test_cases(sample_requirement)
+
+    assert len(result) == 1
+    assert result[0].test_case_id == "TC-001"
+    assert mock_client.chat.send.call_count == 2
+
+
+@patch("app.services.test_case_generator.create_openrouter_client")
+def test_raises_error_when_retry_validation_fails(
+    mock_create_client,
+    sample_requirement,
+):
+    mock_client = MagicMock()
+    mock_create_client.return_value = mock_client
+
+    invalid_response = create_mock_response(
+        """
+        [
+            {
+                "test_case_id": "TC-001",
+                "requirement_id": "REQ-LOGIN-001",
+                "title": "Invalid login case",
+                "scenario": "Invalid scenario",
+                "test_type": "unknown",
+                "steps": [],
+                "expected_result": "Invalid result"
+            }
+        ]
+        """
+    )
+
+    mock_client.chat.send.side_effect = [
+        invalid_response,
+        invalid_response,
+    ]
+
+    with pytest.raises(ValueError, match="failed after one retry"):
+        generate_test_cases(sample_requirement)
+
+    assert mock_client.chat.send.call_count == 2

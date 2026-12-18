@@ -1,0 +1,52 @@
+{
+  "requirement_id": "REQ-SEARCH-001",
+  "total_acceptance_criteria": 4,
+  "covered_criteria": 4,
+  "uncovered_criteria": 0,
+  "coverage_percentage": 100.0,
+  "criteria_results": [
+    {
+      "criterion_id": "AC-001",
+      "criterion": "System should display relevant products matching the search keyword.",
+      "coverage_score": 1.0,
+      "covered": true,
+      "covered_by": [
+        "TC-001",
+        "TC-008"
+      ],
+      "missing_keywords": []
+    },
+    {
+      "criterion_id": "AC-002",
+      "criterion": "System should display a helpful message when no products match the search keyword.",
+      "coverage_score": 1.0,
+      "covered": true,
+      "covered_by": [
+        "TC-002"
+      ],
+      "missing_keywords": []
+    },
+    {
+      "criterion_id": "AC-003",
+      "criterion": "System should allow users to filter search results by product category.",
+      "coverage_score": 1.0,
+      "covered": true,
+      "covered_by": [
+        "TC-004"
+      ],
+      "missing_keywords": []
+    },
+    {
+      "criterion_id": "AC-004",
+      "criterion": "System should handle empty search input by displaying a validation message.",
+      "coverage_score": 0.86,
+      "covered": true,
+      "covered_by": [
+        "TC-003"
+      ],
+      "missing_keywords": [
+        "handle"
+      ]
+    }
+  ]
+}
